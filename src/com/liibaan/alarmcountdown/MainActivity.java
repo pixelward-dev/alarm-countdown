@@ -54,6 +54,14 @@ public class MainActivity extends Activity {
 
     private TextView heroStatus;
     private TextView heroSub;
+    // v3.4.0-test polished score-card hero (local test only).
+    private TextView heroBig;
+    private TextView heroCapsRight;
+    private View heroProgressFill;
+    private View heroProgressRest;
+    private TextView statNextValue;
+    private TextView statOverlayValue;
+    private TextView statOverlayIcon;
     private TextView chipAlarm;
     private TextView masterSub;
     private TextView diag;
@@ -97,10 +105,10 @@ public class MainActivity extends Activity {
     };
 
     // ------------------------------------------- WardhereAdBlock tokens
-    private static final int C_BG = 0xFF050807;          // near-black green
-    private static final int C_CARD = 0xFF0D1512;        // dark section card
-    private static final int C_CARD_INNER = 0xFF121A16;  // unselected option
-    private static final int C_OUTLINE = 0xFF26332C;     // thin subtle outline
+    private static final int C_BG = 0xFF040706;          // near-black green
+    private static final int C_CARD = 0xFF0E1713;        // dark section card
+    private static final int C_CARD_INNER = 0xFF131E18;  // unselected option
+    private static final int C_OUTLINE = 0xFF2A3A32;     // thin subtle outline
     private static final int C_GREEN = 0xFF0B3D2A;       // selected / hero deep
     private static final int C_GREEN_MID = 0xFF0C4A30;
     private static final int C_PALE_YELLOW = 0xFFE8DC9E;
@@ -137,21 +145,77 @@ public class MainActivity extends Activity {
                 new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable
                                 .Orientation.TL_BR,
-                        new int[]{C_GREEN_MID, C_GREEN, 0xFF04241A});
-        g.setCornerRadius(dp(24));
-        g.setStroke(Math.max(1, dp(1)), 0xFF1E5C42);
+                        new int[]{0xFF1A4A36, 0xFF0D3325, 0xFF061B12});
+        g.setCornerRadius(dp(28));
+        g.setStroke(Math.max(1, dp(1)), 0xFF2A5F47);
         return g;
+    }
+
+    private android.graphics.drawable.GradientDrawable gradient(
+            int[] colors, float radiusDp, int strokeColor) {
+        android.graphics.drawable.GradientDrawable g =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable
+                                .Orientation.TL_BR, colors);
+        g.setCornerRadius(dp(radiusDp));
+        if (strokeColor != 0) {
+            g.setStroke(Math.max(1, dp(1)), strokeColor);
+        }
+        return g;
+    }
+
+    private android.graphics.drawable.GradientDrawable cardGradient() {
+        return gradient(new int[]{0xFF13211A, 0xFF0B1410},
+                26, C_OUTLINE);
+    }
+
+    /** Small letter-spaced caps label, like the score-card header. */
+    private TextView capsText(String s, int color) {
+        TextView t = text(s, 11f, color, true);
+        t.setLetterSpacing(0.14f);
+        t.setSingleLine(true);
+        return t;
+    }
+
+    /** Round status icon: check / alert in a tinted circle. */
+    private TextView statusBadge(String glyph, int bg, int fg, int sizeDp) {
+        TextView b = text(glyph, sizeDp * 0.52f, fg, true);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(rounded(bg, 100));
+        b.setLayoutParams(new LinearLayout.LayoutParams(
+                dp(sizeDp), dp(sizeDp)));
+        return b;
+    }
+
+    /** Screenshot-style stat row: label left, big value right. */
+    private LinearLayout statRow(String label, TextView value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(cardGradient());
+        row.setPadding(dp(18), dp(13), dp(18), dp(13));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        row.setLayoutParams(lp);
+        row.addView(text(label, 15f, 0xFFC9D4CC, false),
+                new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        value.setGravity(Gravity.RIGHT);
+        row.addView(value);
+        return row;
     }
 
     private LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(roundedStroke(C_CARD, 24, C_OUTLINE, 1));
-        c.setPadding(dp(16), dp(14), dp(16), dp(16));
+        c.setBackground(cardGradient());
+        c.setPadding(dp(18), dp(16), dp(18), dp(18));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(12);
+        lp.topMargin = dp(14);
         c.setLayoutParams(lp);
         return c;
     }
@@ -170,7 +234,7 @@ public class MainActivity extends Activity {
     private TextView badge(String glyph) {
         TextView b = text(glyph, 17f, C_PALE_YELLOW, true);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(rounded(C_BADGE, 13));
+        b.setBackground(gradient(new int[]{0xFF2E3B26, 0xFF1C2A1E}, 13, 0xFF3E5238));
         b.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
         return b;
     }
@@ -327,7 +391,7 @@ public class MainActivity extends Activity {
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setBackground(heroGradient());
-        hero.setPadding(dp(16), dp(12), dp(16), dp(12));
+        hero.setPadding(dp(20), dp(18), dp(20), dp(18));
         hero.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -348,7 +412,7 @@ public class MainActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(dp(12), 0, 0, 0);
-        titles.addView(text("Alarm Countdown", 22f, C_WHITE, true));
+        titles.addView(text("Alarm Countdown", 21f, C_WHITE, true));
         TextView caps = text("LOCK SCREEN \u00b7 NO BATTERY DRAIN \u00b7 YOU CONTROL IT",
                 9f, C_MINT, true);
         caps.setLetterSpacing(0.04f);
@@ -358,13 +422,82 @@ public class MainActivity extends Activity {
         heroHead.addView(titles);
         hero.addView(heroHead);
 
-        heroStatus = text("", 30f, C_WHITE, true);
-        heroStatus.setPadding(0, dp(8), 0, 0);
+        // v3.4.0-test score-card hero: caps header row, huge
+        // rounded duration, gradient progress toward the alarm,
+        // summary line, then stat rows (next alarm / overlay).
+        LinearLayout capsRow = new LinearLayout(this);
+        capsRow.setOrientation(LinearLayout.HORIZONTAL);
+        capsRow.setGravity(Gravity.CENTER_VERTICAL);
+        capsRow.setPadding(0, dp(18), 0, 0);
+        capsRow.addView(capsText("TIME UNTIL ALARM", 0xFFB9C6BC),
+                new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        heroCapsRight = capsText("ACTIVE", 0xFF4CC38A);
+        heroCapsRight.setGravity(Gravity.RIGHT);
+        capsRow.addView(heroCapsRight);
+        hero.addView(capsRow);
+        heroBig = numericText("--", 64f, C_CREAM);
+        heroBig.setGravity(Gravity.CENTER);
+        heroBig.setSingleLine(true);
+        heroBig.setAutoSizeTextTypeUniformWithConfiguration(38, 64, 2, TypedValue.COMPLEX_UNIT_SP);
+        heroBig.setPadding(0, dp(8), 0, dp(6));
+        hero.addView(heroBig);
+        heroStatus = text("", 13f, C_MINT, true);
+        heroStatus.setGravity(Gravity.CENTER);
         hero.addView(heroStatus);
+        // Gradient progress: fills as the alarm approaches
+        // (fraction of the last 24h already passed).
+        LinearLayout progress = new LinearLayout(this);
+        progress.setOrientation(LinearLayout.HORIZONTAL);
+        progress.setBackground(rounded(0xFF26332C, 100));
+        LinearLayout.LayoutParams progLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(10));
+        progLp.topMargin = dp(16);
+        progress.setLayoutParams(progLp);
+        heroProgressFill = new View(this);
+        android.graphics.drawable.GradientDrawable fillGrad =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable
+                                .Orientation.LEFT_RIGHT,
+                        new int[]{0xFFE85D4D, 0xFFE8B84B, 0xFF3FA46A});
+        fillGrad.setCornerRadius(dp(100));
+        heroProgressFill.setBackground(fillGrad);
+        progress.addView(heroProgressFill, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.MATCH_PARENT, 0.001f));
+        heroProgressRest = new View(this);
+        progress.addView(heroProgressRest, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.MATCH_PARENT, 0.999f));
+        hero.addView(progress);
         heroSub = text("", 13.5f, 0xFFD8E6DC, false);
         heroSub.setMaxLines(2);
-        heroSub.setPadding(0, dp(2), 0, 0);
+        heroSub.setPadding(0, dp(12), 0, 0);
         hero.addView(heroSub);
+        statNextValue = numericText("--:--", 26f, C_CREAM);
+        hero.addView(statRow("Next alarm", statNextValue));
+        // Overlay stat row with status icon (updated with the
+        // root/module state in updateStatusCard()).
+        LinearLayout overlayRow = new LinearLayout(this);
+        overlayRow.setOrientation(LinearLayout.HORIZONTAL);
+        overlayRow.setGravity(Gravity.CENTER_VERTICAL);
+        overlayRow.setBackground(cardGradient());
+        overlayRow.setPadding(dp(18), dp(13), dp(18), dp(13));
+        LinearLayout.LayoutParams orLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        orLp.topMargin = dp(10);
+        overlayRow.setLayoutParams(orLp);
+        statOverlayIcon = statusBadge("\u2713", 0xFF1E7A4F, C_WHITE, 34);
+        overlayRow.addView(statOverlayIcon);
+        LinearLayout overlayTexts = new LinearLayout(this);
+        overlayTexts.setOrientation(LinearLayout.VERTICAL);
+        overlayTexts.setPadding(dp(14), 0, 0, 0);
+        overlayTexts.addView(text("Lock-screen overlay", 15f,
+                0xFFC9D4CC, false));
+        statOverlayValue = text("Checking\u2026", 17f, C_WHITE, true);
+        overlayTexts.addView(statOverlayValue);
+        overlayRow.addView(overlayTexts, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        hero.addView(overlayRow);
 
         LinearLayout chips = new LinearLayout(this);
         chips.setOrientation(LinearLayout.HORIZONTAL);
@@ -380,12 +513,12 @@ public class MainActivity extends Activity {
         // Lock-screen preview inside the hero.
         LinearLayout previewBox = new LinearLayout(this);
         previewBox.setOrientation(LinearLayout.VERTICAL);
-        previewBox.setBackground(roundedStroke(0xFF052218, 16, 0xFF1E5C42, 1));
+        previewBox.setBackground(gradient(new int[]{0xFF0A2A1E, 0xFF04150E}, 20, 0xFF245C44));
         previewBox.setPadding(dp(12), dp(9), dp(12), dp(11));
         LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        pbLp.topMargin = dp(8);
+        pbLp.topMargin = dp(14);
         previewBox.setLayoutParams(pbLp);
         TextView pvLabel = text("LOCK SCREEN PREVIEW", 10f, 0x99FFFFFF, true);
         pvLabel.setLetterSpacing(0.1f);
@@ -718,7 +851,7 @@ public class MainActivity extends Activity {
         pages[1] = pageScroll(buildAlarmsPage());
         pages[2] = pageScroll(buildWorldPage());
         pages[3] = buildTimerPage(); // v3.3.8: no ScrollView, weighted fit
-        pages[4] = pageScroll(buildStopwatchPage());
+        pages[4] = buildStopwatchPage(); // v3.4.0-test3: fixed one-screen fit
         AlarmStore.scheduleAll(this); // v3.3 own alarms stay armed
         android.widget.FrameLayout content = new android.widget.FrameLayout(this);
         content.setBackgroundColor(C_BG);
@@ -848,19 +981,22 @@ public class MainActivity extends Activity {
     }
 
 
-    /** v3.3 minimal: black, huge thin title, no hero card. */
+    /** v3.4.0-test: caps eyebrow + clean title, score-card pages. */
     private LinearLayout pageRoot(String title, String subtitle) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        TextView eyebrow = capsText("ALARM COUNTDOWN", 0xFF7FA58C);
+        eyebrow.setPadding(dp(2), dp(2), 0, dp(2));
+        root.addView(eyebrow);
         TextView h = new TextView(this);
         h.setText(title);
-        h.setTextSize(26f);
+        h.setTextSize(30f);
         h.setTextColor(C_WHITE);
-        h.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        h.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         root.addView(h);
         if (subtitle != null) {
             TextView sub = text(subtitle, 12.5f, C_GREY, false);
-            sub.setPadding(0, dp(1), 0, dp(6));
+            sub.setPadding(0, dp(2), 0, dp(10));
             root.addView(sub);
         }
         return root;
@@ -883,7 +1019,10 @@ public class MainActivity extends Activity {
         tv.setTextSize(sp);
         tv.setTextColor(color);
         NumFont.apply(tv);
-        tv.setIncludeFontPadding(false);
+        // v3.4.0-test2: Nunito glyphs clipped at the bottom with
+        // font padding off (Timers hero 00 15 00 cut in half).
+        tv.setIncludeFontPadding(true);
+        tv.setLineSpacing(dp(2), 1.0f);
         return tv;
     }
 
@@ -895,7 +1034,9 @@ public class MainActivity extends Activity {
         b.setTextSize(19f);
         b.setTextColor(primary ? 0xFF14301F : C_WHITE);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        b.setBackground(rounded(primary ? C_PALE_YELLOW : C_CARD_INNER, 100));
+        b.setBackground(primary
+                ? gradient(new int[]{0xFFBFE3C8, C_PALE_YELLOW}, 100, 0)
+                : roundedStroke(C_CARD_INNER, 100, C_OUTLINE, 1));
         b.setStateListAnimator(null);
         b.setMinHeight(dp(68));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -918,7 +1059,9 @@ public class MainActivity extends Activity {
         b.setTextSize(18f);
         b.setTextColor(primary ? 0xFF14301F : C_WHITE);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        b.setBackground(rounded(primary ? C_PALE_YELLOW : C_CARD_INNER, 100));
+        b.setBackground(primary
+                ? gradient(new int[]{0xFFBFE3C8, C_PALE_YELLOW}, 100, 0)
+                : roundedStroke(C_CARD_INNER, 100, C_OUTLINE, 1));
         b.setStateListAnimator(null);
         b.setMinHeight(dp(heightDp));
         b.setMinimumHeight(dp(heightDp));
@@ -990,9 +1133,16 @@ public class MainActivity extends Activity {
     private LinearLayout buildAlarmsPage() {
         LinearLayout root = pageRoot("Alarms",
                 "Your alarms, ring from this app \u00b7 countdown follows the next one");
-        alarmsStatus = text("", 13f, C_MINT, false);
-        alarmsStatus.setPadding(0, 0, 0, dp(6));
-        root.addView(alarmsStatus);
+        LinearLayout alarmSummary = new LinearLayout(this);
+        alarmSummary.setOrientation(LinearLayout.VERTICAL);
+        alarmSummary.setBackground(heroGradient());
+        alarmSummary.setPadding(dp(20), dp(16), dp(20), dp(16));
+        alarmSummary.addView(capsText("NEXT ALARM", 0xFFB9C6BC));
+        alarmsStatus = text("", 16f, C_CREAM, true);
+        NumFont.apply(alarmsStatus);
+        alarmsStatus.setPadding(0, dp(6), 0, 0);
+        alarmSummary.addView(alarmsStatus);
+        root.addView(alarmSummary);
         alarmsList = new LinearLayout(this);
         alarmsList.setOrientation(LinearLayout.VERTICAL);
         root.addView(alarmsList);
@@ -1018,21 +1168,37 @@ public class MainActivity extends Activity {
         if (list.isEmpty()) {
             TextView empty = thinText("No alarms", 34f, C_GREY);
             empty.setGravity(Gravity.CENTER);
+            empty.setBackground(cardGradient());
             empty.setPadding(0, dp(28), 0, dp(28));
+            LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            eLp.topMargin = dp(12);
+            empty.setLayoutParams(eLp);
             alarmsList.addView(empty);
         }
         for (final AlarmStore.Alarm a : list) {
             LinearLayout cardRow = new LinearLayout(this);
             cardRow.setOrientation(LinearLayout.HORIZONTAL);
             cardRow.setGravity(Gravity.CENTER_VERTICAL);
-            cardRow.setBackground(rounded(
-                    a.enabled ? C_GREEN : C_CARD, 28));
-            cardRow.setPadding(dp(20), dp(12), dp(20), dp(12));
+            cardRow.setBackground(a.enabled
+                    ? gradient(new int[]{0xFF14402E, 0xFF0A2A1E},
+                            26, 0xFF2A5F47)
+                    : cardGradient());
+            cardRow.setPadding(dp(18), dp(14), dp(18), dp(14));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(10);
+            lp.topMargin = dp(12);
             cardRow.setLayoutParams(lp);
+            TextView alarmIcon = statusBadge(
+                    a.enabled ? "\u2713" : "\u2013",
+                    a.enabled ? 0xFF1E7A4F : 0xFF2A3530,
+                    a.enabled ? C_WHITE : C_GREY, 36);
+            LinearLayout.LayoutParams aiLp =
+                    new LinearLayout.LayoutParams(dp(36), dp(36));
+            aiLp.rightMargin = dp(14);
+            cardRow.addView(alarmIcon, aiLp);
             LinearLayout texts = new LinearLayout(this);
             texts.setOrientation(LinearLayout.VERTICAL);
             String meta = a.daysLabel()
@@ -1040,7 +1206,7 @@ public class MainActivity extends Activity {
                     + " \u00b7 " + Tones.NAMES[Tones.clampIdx(a.tone)];
             texts.addView(text(meta, 12.5f,
                     a.enabled ? C_PALE_YELLOW : C_GREY, false));
-            texts.addView(numericText(a.timeLabel(), 48f,
+            texts.addView(numericText(a.timeLabel(), 46f,
                     a.enabled ? C_CREAM : C_GREY));
             if (a.snoozeUntil > System.currentTimeMillis()) {
                 TextView snoozed = text("Snoozed until "
@@ -1166,7 +1332,7 @@ public class MainActivity extends Activity {
         final TextView[] snoozeChips = new TextView[3];
         for (int i = 0; i < 3; i++) {
             final int val = snoozeOpts[i];
-            TextView chipBtn = text("Snooze " + val + "m", 13f, C_WHITE, true);
+            TextView chipBtn = text("Snooze " + val + "m", 13f, C_CREAM, true);
             NumFont.apply(chipBtn);
             chipBtn.setGravity(Gravity.CENTER);
             chipBtn.setPadding(0, dp(9), 0, dp(9));
@@ -1336,14 +1502,30 @@ public class MainActivity extends Activity {
 
     private LinearLayout buildWorldPage() {
         LinearLayout root = pageRoot("World Clock", null);
-        worldLocal = numericText("--:--", 76f, C_CREAM);
+        LinearLayout worldHero = new LinearLayout(this);
+        worldHero.setOrientation(LinearLayout.VERTICAL);
+        worldHero.setBackground(heroGradient());
+        worldHero.setPadding(dp(20), dp(16), dp(20), dp(18));
+        LinearLayout wCaps = new LinearLayout(this);
+        wCaps.setOrientation(LinearLayout.HORIZONTAL);
+        wCaps.addView(capsText("LOCAL TIME", 0xFFB9C6BC),
+                new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView wLive = capsText("LIVE", 0xFF4CC38A);
+        wLive.setGravity(Gravity.RIGHT);
+        wCaps.addView(wLive);
+        worldHero.addView(wCaps);
+        worldLocal = numericText("--:--", 64f, C_CREAM);
         worldLocal.setGravity(Gravity.CENTER);
-        worldLocal.setPadding(0, dp(6), 0, 0);
-        root.addView(worldLocal);
-        worldSub = text("", 13.5f, C_GREY, false);
+        worldLocal.setSingleLine(true);
+        worldLocal.setAutoSizeTextTypeUniformWithConfiguration(40, 64, 2, TypedValue.COMPLEX_UNIT_SP);
+        worldLocal.setPadding(0, dp(6), 0, dp(6));
+        worldHero.addView(worldLocal);
+        worldSub = text("", 13.5f, 0xFFD8E6DC, false);
         worldSub.setGravity(Gravity.CENTER);
-        worldSub.setPadding(0, dp(2), 0, dp(6));
-        root.addView(worldSub);
+        worldSub.setPadding(0, dp(4), 0, 0);
+        worldHero.addView(worldSub);
+        root.addView(worldHero);
         worldList = new LinearLayout(this);
         worldList.setOrientation(LinearLayout.VERTICAL);
         root.addView(worldList);
@@ -1403,7 +1585,13 @@ public class MainActivity extends Activity {
         if (cities.isEmpty()) {
             TextView empty = thinText("No locations", 34f, C_GREY);
             empty.setGravity(Gravity.CENTER);
+            empty.setBackground(cardGradient());
             empty.setPadding(0, dp(24), 0, dp(24));
+            LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            eLp.topMargin = dp(12);
+            empty.setLayoutParams(eLp);
             worldList.addView(empty);
         }
         for (final String zone : cities) {
@@ -1412,13 +1600,19 @@ public class MainActivity extends Activity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(rounded(C_CARD, 24));
-            row.setPadding(dp(20), dp(10), dp(20), dp(10));
+            row.setBackground(cardGradient());
+            row.setPadding(dp(18), dp(12), dp(18), dp(12));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = dp(10);
             row.setLayoutParams(lp);
+            TextView cityIcon = statusBadge("\u25ce",
+                    0xFF1E3A2C, C_MINT, 36);
+            LinearLayout.LayoutParams ciLp =
+                    new LinearLayout.LayoutParams(dp(36), dp(36));
+            ciLp.rightMargin = dp(14);
+            row.addView(cityIcon, ciLp);
             LinearLayout texts = new LinearLayout(this);
             texts.setOrientation(LinearLayout.VERTICAL);
             texts.addView(text(name, 17f, C_WHITE, true));
@@ -1522,20 +1716,26 @@ public class MainActivity extends Activity {
         // number + unit label + underline bar.
         LinearLayout segRow = new LinearLayout(this);
         segRow.setOrientation(LinearLayout.HORIZONTAL);
+        segRow.setGravity(Gravity.CENTER_VERTICAL);
         final String[] unitNames = {"Hours", "Minutes", "Seconds"};
         for (int i = 0; i < 3; i++) {
             final int seg = i;
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER);
-            col.setPadding(dp(4), dp(6), dp(4), dp(6));
+            col.setPadding(dp(4), dp(2), dp(4), dp(2));
             col.setContentDescription("Edit " + unitNames[i]);
-            TextView num = numericText("00", 58f, C_GREY);
+            TextView num = numericText("00", 52f, C_CREAM);
             num.setGravity(Gravity.CENTER);
+            num.setSingleLine(true);
+            num.setAutoSizeTextTypeUniformWithConfiguration(
+                    34, 52, 2, TypedValue.COMPLEX_UNIT_SP);
+            num.setPadding(0, dp(4), 0, dp(2));
             col.addView(num);
             TextView unit = text(unitNames[i], 13.5f, C_GREY, false);
             unit.setGravity(Gravity.CENTER);
-            unit.setPadding(0, dp(2), 0, dp(6));
+            unit.setPadding(0, 0, 0, dp(5));
+            unit.setIncludeFontPadding(true);
             col.addView(unit);
             View bar = new View(this);
             LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
@@ -1550,7 +1750,7 @@ public class MainActivity extends Activity {
                 }
             });
             LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             if (i > 0) colLp.leftMargin = dp(8);
             col.setLayoutParams(colLp);
             segRow.addView(col);
@@ -1559,21 +1759,43 @@ public class MainActivity extends Activity {
             timerSegUnits[i] = unit;
             timerSegBars[i] = bar;
         }
-        root.addView(segRow, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.5f));
+        LinearLayout timerHero = new LinearLayout(this);
+        timerHero.setOrientation(LinearLayout.VERTICAL);
+        timerHero.setBackground(heroGradient());
+        timerHero.setPadding(dp(14), dp(10), dp(14), dp(10));
+        LinearLayout tCaps = new LinearLayout(this);
+        tCaps.setOrientation(LinearLayout.HORIZONTAL);
+        tCaps.setPadding(dp(6), 0, dp(6), 0);
+        tCaps.addView(capsText("TIMER", 0xFFB9C6BC),
+                new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView tCapsR = capsText("TAP TO TYPE", 0xFF4CC38A);
+        tCapsR.setGravity(Gravity.RIGHT);
+        tCaps.addView(tCapsR);
+        timerHero.addView(tCaps);
+        timerHero.addView(segRow, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         timerHint = text("Tap Hours, Minutes or Seconds, then type",
                 12.5f, C_MINT, false);
         timerHint.setGravity(Gravity.CENTER);
-        timerHint.setPadding(0, dp(6), 0, dp(6));
-        root.addView(timerHint);
+        timerHint.setPadding(0, dp(2), 0, dp(2));
+        timerHero.addView(timerHint);
+        root.addView(timerHero, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.1f));
         LinearLayout presets = new LinearLayout(this);
         presets.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams presetsLp =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+        presetsLp.topMargin = dp(12);
+        presets.setLayoutParams(presetsLp);
         final int[] mins = {1, 5, 10, 15};
         for (int i = 0; i < mins.length; i++) {
             final int m = mins[i];
             TextView chipBtn = numericText(m + "m", 19f, C_CREAM);
             chipBtn.setGravity(Gravity.CENTER);
-            chipBtn.setBackground(rounded(C_CARD_INNER, 100));
+            chipBtn.setBackground(gradient(new int[]{0xFF16241C, 0xFF0D1712}, 100, C_OUTLINE));
             boundedRipple(chipBtn, 100);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, dp(48), 1f);
@@ -1633,10 +1855,13 @@ public class MainActivity extends Activity {
             for (final String k : rowKeys) {
                 TextView key = numericText(k, 32f, C_CREAM);
                 key.setGravity(Gravity.CENTER);
-                key.setBackgroundColor(0x00000000);
+                key.setBackground(cardGradient());
                 key.setForeground(null);
-                key.setLayoutParams(new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+                LinearLayout.LayoutParams keyLp =
+                        new LinearLayout.LayoutParams(0,
+                                LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                keyLp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                key.setLayoutParams(keyLp);
                 key.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) { timerKey(k); }
                 });
@@ -1646,7 +1871,7 @@ public class MainActivity extends Activity {
                     LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         }
         root.addView(keypad, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 3.4f));
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 2.8f));
         Button reset = controlPill("Reset", false, 56,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
@@ -1997,7 +2222,9 @@ public class MainActivity extends Activity {
             numColor = C_CREAM;
         } else {
             showSecs = timerTotalMs / 1000L;
-            numColor = C_GREY;
+            // v3.4.0-test3: idle timer numerals match every
+            // other hero (cream Nunito), never grey.
+            numColor = C_CREAM;
         }
         if (editing) {
             // Raw segment digits while typing (e.g. 90 minutes
@@ -2025,14 +2252,14 @@ public class MainActivity extends Activity {
             final String[] unitNames = {"Hours", "Minutes", "Seconds"};
             for (int i = 0; i < 3; i++) {
                 boolean sel = editing && i == timerEditSeg;
-                timerSegNums[i].setTextColor(sel ? C_CREAM
-                        : editing ? 0xFFD8CFAC : numColor);
+                timerSegNums[i].setTextColor(C_CREAM);
                 timerSegUnits[i].setTextColor(sel ? C_PALE_YELLOW
                         : C_GREY);
                 timerSegBars[i].setBackground(rounded(
                         sel ? C_PALE_YELLOW : C_OUTLINE, 100));
                 timerSegCols[i].setBackground(sel
-                        ? roundedStroke(C_GREEN, 24, 0xFF3E7D5F, 1)
+                        ? gradient(new int[]{0xFF1E5C40, 0xFF0E3A28},
+                                24, 0xFF4CC38A)
                         : rounded(0x00000000, 24));
                 boundedRipple(timerSegCols[i], 24);
             }
@@ -2062,18 +2289,39 @@ public class MainActivity extends Activity {
 
     private LinearLayout buildStopwatchPage() {
         LinearLayout root = pageRoot("Stopwatch", null);
+        root.setBackgroundColor(C_BG);
+        // v3.4.0-test3: NO full-page ScrollView (controls fell
+        // below the fold over a huge empty area). Hero +
+        // Lap|Start|Reset + LAPS header are fixed rows; only
+        // the laps list below scrolls, in the weighted space
+        // that remains, so controls are always visible.
         // Huge numbers in the upper third, controls in one equal-
         // height row below (Lap | Start/Pause | Reset), laps as
         // cards underneath. No stacked pills, no overlap.
+        LinearLayout swHero = new LinearLayout(this);
+        swHero.setOrientation(LinearLayout.VERTICAL);
+        swHero.setBackground(heroGradient());
+        swHero.setPadding(dp(20), dp(16), dp(20), dp(18));
+        LinearLayout sCaps = new LinearLayout(this);
+        sCaps.setOrientation(LinearLayout.HORIZONTAL);
+        sCaps.addView(capsText("ELAPSED", 0xFFB9C6BC),
+                new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView sCapsR = capsText("STOPWATCH", 0xFF4CC38A);
+        sCapsR.setGravity(Gravity.RIGHT);
+        sCaps.addView(sCapsR);
+        swHero.addView(sCaps);
         swDisplay = numericText("00:00.00", 64f, C_CREAM);
         swDisplay.setGravity(Gravity.CENTER);
-        swDisplay.setPadding(0, dp(18), 0, dp(4));
-        root.addView(swDisplay);
+        swDisplay.setSingleLine(true);
+        swDisplay.setAutoSizeTextTypeUniformWithConfiguration(38, 64, 2, TypedValue.COMPLEX_UNIT_SP);
+        swDisplay.setPadding(0, dp(8), 0, dp(6));
+        swHero.addView(swDisplay);
         TextView swSub = text("Tap Lap while running to mark a split",
-                12.5f, C_GREY, false);
+                12.5f, 0xFFC9D4CC, false);
         swSub.setGravity(Gravity.CENTER);
-        swSub.setPadding(0, 0, 0, dp(16));
-        root.addView(swSub);
+        swHero.addView(swSub);
+        root.addView(swHero);
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
         controls.setGravity(Gravity.CENTER_VERTICAL);
@@ -2106,20 +2354,33 @@ public class MainActivity extends Activity {
                 });
         controls.addView(swResetBtn, new LinearLayout.LayoutParams(
                 0, dp(64), 1f));
-        root.addView(controls);
-        TextView lapsHead = text("Laps", 13f, C_GREY, true);
-        lapsHead.setPadding(dp(4), dp(16), 0, dp(6));
+        LinearLayout.LayoutParams controlsLp =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, dp(72));
+        controlsLp.topMargin = dp(16);
+        root.addView(controls, controlsLp);
+        TextView lapsHead = capsText("LAPS", 0xFF7FA58C);
+        lapsHead.setPadding(dp(4), dp(18), 0, dp(2));
         root.addView(lapsHead);
         swEmpty = text("No laps yet \u2014 laps will appear here as cards.",
                 13.5f, C_GREY, false);
         swEmpty.setGravity(Gravity.CENTER);
-        swEmpty.setBackground(rounded(C_CARD, 24));
-        swEmpty.setPadding(dp(20), dp(16), dp(20), dp(16));
-        root.addView(swEmpty);
+        swEmpty.setBackground(cardGradient());
+        swEmpty.setPadding(dp(20), dp(22), dp(20), dp(22));
         swLaps = new LinearLayout(this);
         swLaps.setOrientation(LinearLayout.VERTICAL);
-        root.addView(swLaps);
-        root.addView(spacer(16));
+        LinearLayout lapsContent = new LinearLayout(this);
+        lapsContent.setOrientation(LinearLayout.VERTICAL);
+        lapsContent.addView(swEmpty);
+        lapsContent.addView(swLaps);
+        ScrollView lapsScroll = new ScrollView(this);
+        lapsScroll.setFillViewport(true);
+        lapsScroll.setClipToPadding(true);
+        lapsScroll.addView(lapsContent, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT,
+                ScrollView.LayoutParams.WRAP_CONTENT));
+        root.addView(lapsScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         return root;
     }
 
@@ -2150,19 +2411,25 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(rounded(C_CARD, 24));
-        card.setPadding(dp(20), dp(14), dp(20), dp(14));
+        card.setBackground(cardGradient());
+        card.setPadding(dp(18), dp(14), dp(18), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(8);
         card.setLayoutParams(lp);
+        TextView lapBadge = statusBadge(String.valueOf(swLapCount),
+                0xFF1E7A4F, C_WHITE, 34);
+        LinearLayout.LayoutParams lbLp =
+                new LinearLayout.LayoutParams(dp(34), dp(34));
+        lbLp.rightMargin = dp(14);
+        card.addView(lapBadge, lbLp);
         card.addView(text("Lap " + swLapCount, 15f, C_WHITE, true),
                 new LinearLayout.LayoutParams(
                         0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         TextView lapTime = numericText(fmtMs(lap, true), 22f, C_CREAM);
         card.addView(lapTime);
-        TextView total = numericText("  " + fmtMs(elapsed, true), 14f, C_GREY);
+        TextView total = numericText("  " + fmtMs(elapsed, true), 14f, C_CREAM);
         card.addView(total);
         swLaps.addView(card, 0);
     }
@@ -2196,7 +2463,8 @@ public class MainActivity extends Activity {
             if (navPills[i] != null) {
                 // Material 3 active indicator: pill behind icon only.
                 navPills[i].setBackground(sel
-                        ? rounded(C_GREEN_MID, 100) : null);
+                        ? gradient(new int[]{0xFF1E5C40, 0xFF0E3A28},
+                                100, 0xFF2A5F47) : null);
             }
             if (navLabels[i] != null) {
                 navLabels[i].setTextColor(sel ? C_PALE_YELLOW : C_GREY);
@@ -2382,6 +2650,20 @@ public class MainActivity extends Activity {
             }
             statusTitle.setText(title);
             statusBody.setText(body);
+            if (statOverlayValue != null) {
+                statOverlayValue.setText(moduleActive ? "Active"
+                        : rootState == 1 ? "Module off"
+                        : rootState == 2 ? "Off \u00b7 no root"
+                        : "Checking\u2026");
+            }
+            if (statOverlayIcon != null) {
+                boolean ok = moduleActive || rootState == 2;
+                statOverlayIcon.setText(ok ? "\u2713" : "!");
+                statOverlayIcon.setBackground(rounded(
+                        moduleActive ? 0xFF1E7A4F
+                                : rootState == 2 ? 0xFF2A4A3A
+                                : 0xFF8A5A2A, 100));
+            }
             if (restartBtn != null) {
                 boolean can = rootState == 1;
                 restartBtn.setEnabled(can);
@@ -2453,6 +2735,16 @@ public class MainActivity extends Activity {
     private void updateLabels() {
         heroStatus.setText(settings.enabled
                 ? "Countdown ON" : "Countdown OFF");
+        heroStatus.setTextColor(settings.enabled
+                ? C_MINT : 0xFFE88A7D);
+        if (heroCapsRight != null) {
+            heroCapsRight.setText(settings.enabled ? "ACTIVE" : "OFF");
+            heroCapsRight.setTextColor(settings.enabled
+                    ? 0xFF4CC38A : 0xFFE88A7D);
+        }
+        if (heroBig != null) {
+            heroBig.setAlpha(settings.enabled ? 1f : 0.45f);
+        }
         masterSub.setText(settings.enabled
                 ? "Active \u2014 tap to turn off"
                 : "Off \u2014 tap to turn on");
@@ -2555,6 +2847,9 @@ public class MainActivity extends Activity {
         String sub = "No alarm set \u2014 countdown stays hidden";
         String chipText = "No alarm";
         String preview = "(hidden on lock screen)";
+        String big = "--";
+        String nextStat = "--:--";
+        float progressFrac = 0f;
         try {
             AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
             AlarmManager.AlarmClockInfo i = am == null ? null : am.getNextAlarmClock();
@@ -2565,6 +2860,7 @@ public class MainActivity extends Activity {
                 String hhmm = new SimpleDateFormat("HH:mm", Locale.getDefault())
                         .format(new Date(i.getTriggerTime()));
                 chipText = "Alarm " + hhmm;
+                nextStat = hhmm;
                 if (diff > 0) {
                     long mins = (diff + 59999L) / 60000L;
                     long h = mins / 60, m = mins % 60;
@@ -2575,6 +2871,12 @@ public class MainActivity extends Activity {
                             : "Alarm in " + dur;
                     sub = "Next alarm " + when + " \u2014 in " + dur
                             + ", no background drain";
+                    big = dur;
+                    // Fill as the alarm approaches: share of the
+                    // last 24 hours already passed.
+                    progressFrac = (float) Math.max(0.02,
+                            Math.min(1.0,
+                                    1.0 - diff / 86400000.0));
                 } else {
                     sub = "Next alarm " + when;
                 }
@@ -2585,6 +2887,17 @@ public class MainActivity extends Activity {
         }
         heroSub.setText(sub);
         chipAlarm.setText(chipText);
+        if (heroBig != null) heroBig.setText(big);
+        if (statNextValue != null) statNextValue.setText(nextStat);
+        if (heroProgressFill != null && heroProgressRest != null) {
+            float f = Math.max(0.001f, Math.min(0.999f, progressFrac));
+            heroProgressFill.setLayoutParams(
+                    new LinearLayout.LayoutParams(0,
+                            LinearLayout.LayoutParams.MATCH_PARENT, f));
+            heroProgressRest.setLayoutParams(
+                    new LinearLayout.LayoutParams(0,
+                            LinearLayout.LayoutParams.MATCH_PARENT, 1f - f));
+        }
         if (alarmsStatus != null) alarmsStatus.setText(sub);
         updateWorldClock();
         if (previewView != null) {
@@ -2707,7 +3020,7 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 StringBuilder header = new StringBuilder();
-                header.append("Alarm Countdown v3.3.9 diagnostic ")
+                header.append("Alarm Countdown v3.4.0 diagnostic ")
                    .append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
                            .format(new Date()))
                    .append("\nDevice: ").append(Build.MANUFACTURER)
