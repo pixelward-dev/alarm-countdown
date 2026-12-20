@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.1 Text: single transparent line, Samsung date-line style. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="6dp">
+    <TextView android:id="@+id/widget_main" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Alarm in 7h 2m" android:textSize="16sp" android:textColor="#FFFFFF"
+        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"
+        android:shadowColor="#66000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+    <TextView android:id="@+id/widget_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="" android:textSize="1sp" android:visibility="gone" />
+</LinearLayout>

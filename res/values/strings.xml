@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alarm Countdown</string>
+    <string name="module_description">Shows time until next alarm on the lock screen. No AOD, no polling.</string>
+    <string name="widget_description">Time until next alarm, for home screen and Samsung lock screen widgets.</string>
+</resources>

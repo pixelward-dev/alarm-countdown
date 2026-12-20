@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon monochrome layer: single-colour alarm clock +
+     countdown ring silhouette (system tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M72.6,31.3 A29,29 0 1,0 83,54"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M83,54 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+
+    <group
+        android:pivotX="38"
+        android:pivotY="38"
+        android:rotation="-32">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M29,38 a9,6.5 0 1,0 18,0 a9,6.5 0 1,0 -18,0" />
+    </group>
+    <group
+        android:pivotX="70"
+        android:pivotY="38"
+        android:rotation="32">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M61,38 a9,6.5 0 1,0 18,0 a9,6.5 0 1,0 -18,0" />
+    </group>
+    <path
+        android:pathData="M41,43 L45,48 M67,43 L63,48 M42,72 L37,80 M66,72 L71,80"
+        android:strokeColor="#000000"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+
+    <!-- face as ring so hands read in monochrome -->
+    <path
+        android:pathData="M54,54 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0"
+        android:strokeColor="#000000"
+        android:strokeWidth="5"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M54,54 L54,43 M54,54 L46.5,62"
+        android:strokeColor="#000000"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+</vector>

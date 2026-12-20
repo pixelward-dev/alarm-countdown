@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.liibaan.alarmcountdown"
+    android:versionCode="22"
+    android:versionName="3.1">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
+    <application android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:description="@string/module_description"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- v2.9 diag channel 2: hook in SystemUI broadcasts here.
+             Exported: SystemUI is a different uid. -->
+        <receiver android:name=".DiagReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.liibaan.alarmcountdown.DIAG" />
+            </intent-filter>
+        </receiver>
+        <!-- v2.9 Samsung lockscreen / home widget -->
+        <receiver android:name=".CountdownWidget"
+            android:exported="true"
+            android:label="Alarm Countdown · Green">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="com.liibaan.alarmcountdown.WIDGET_REFRESH" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+            <meta-data android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_widget_info" />
+        </receiver>
+        <!-- v3.0 dedicated Samsung lockscreen (Brief widget) sizes:
+             OneUI lock slots are 1x1 (~68dp) and 2x1 (~154x68dp);
+             a 3x2 home widget never lists there. Keyguard-only,
+             small min size, transparent single-tone layouts. -->
+        <receiver android:name=".CountdownWidgetLock2x1"
+            android:exported="true"
+            android:label="Alarm Countdown · Minimal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_lock2x1" />
+            <meta-data android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_widget_info" />
+        </receiver>
+        <receiver android:name=".CountdownWidgetLock1x1"
+            android:exported="true"
+            android:label="Alarm Countdown · Mini">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_lock1x1" />
+            <meta-data android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_widget_info" />
+        </receiver>
+        <!-- v3.1 widget alternatives, pick in LockStar/home -->
+        <receiver android:name=".CountdownWidgetText"
+            android:exported="true"
+            android:label="Alarm Countdown · Text">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_text" />
+            <meta-data android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_widget_info" />
+        </receiver>
+        <receiver android:name=".CountdownWidgetPill"
+            android:exported="true"
+            android:label="Alarm Countdown · Pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_pill" />
+            <meta-data android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_widget_info" />
+        </receiver>
+        <receiver android:name=".CountdownWidgetClock"
+            android:exported="true"
+            android:label="Alarm Countdown · Clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_clock" />
+            <meta-data android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_widget_info" />
+        </receiver>
+    </application>
+</manifest>

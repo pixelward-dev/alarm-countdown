@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.1 Clock: transparent, green/yellow clock-match text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center"
+    android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_widget_alarm" android:tint="#9FD8B4" android:contentDescription="Alarm" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/widget_main" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="7h 2m" android:textSize="18sp" android:textColor="#FFE14D" android:textStyle="bold"
+            android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1" />
+        <TextView android:id="@+id/widget_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Alarm 08:30" android:textSize="11sp" android:textColor="#9FD8B4" android:includeFontPadding="false" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

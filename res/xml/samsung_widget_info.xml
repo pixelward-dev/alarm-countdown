@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samsung documented appwidget meta (Flex Window). display=
+     "sub_screen" is the only value Samsung documents; included so
+     Samsung hosts that key on com.samsung.android.appwidget.provider
+     recognise the widget. Main-screen OneUI lockscreen picker keys
+     on widgetCategory="keyguard" in widget_info.xml. -->
+<samsung-appwidget-provider
+    display="sub_screen">
+</samsung-appwidget-provider>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alarm clock inside a countdown progress ring.
+     Safe zone respected: artwork within 24..84 of the 108 canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- countdown ring: faint full track -->
+    <path
+        android:pathData="M54,25 a29,29 0 1,0 0.01,0"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.28"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- countdown ring: elapsed arc (~300 degrees, gap top-right) -->
+    <path
+        android:pathData="M72.6,31.3 A29,29 0 1,0 83,54"
+        android:strokeColor="#FFD54F"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- ring end dot -->
+    <path
+        android:fillColor="#7EE2A8"
+        android:pathData="M83,54 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+
+    <!-- bells -->
+    <group
+        android:pivotX="38"
+        android:pivotY="38"
+        android:rotation="-32">
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M29,38 a9,6.5 0 1,0 18,0 a9,6.5 0 1,0 -18,0" />
+    </group>
+    <group
+        android:pivotX="70"
+        android:pivotY="38"
+        android:rotation="32">
+        <path
+            android:fillColor="#FFD54F"
+            android:pathData="M61,38 a9,6.5 0 1,0 18,0 a9,6.5 0 1,0 -18,0" />
+    </group>
+    <!-- bell stems -->
+    <path
+        android:pathData="M41,43 L45,48 M67,43 L63,48"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+
+    <!-- legs -->
+    <path
+        android:pathData="M42,72 L37,80 M66,72 L71,80"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+
+    <!-- clock face -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54 m-21,0 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0" />
+    <!-- hour ticks -->
+    <path
+        android:pathData="M54,37.5 v3.5 M54,67 v3.5 M37.5,54 h3.5 M67,54 h3.5"
+        android:strokeColor="#B9C2E0"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+    <!-- hands: ~7:00, alarm o'clock -->
+    <path
+        android:pathData="M54,54 L54,42.5"
+        android:strokeColor="#232B4D"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,54 L46.5,62"
+        android:strokeColor="#2E7D6B"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#232B4D"
+        android:pathData="M54,54 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>

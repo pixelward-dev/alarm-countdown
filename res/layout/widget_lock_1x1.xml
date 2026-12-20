@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.1 Mini 1x1: transparent, icon over duration over time. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="4dp">
+    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_widget_alarm" android:contentDescription="Alarm" />
+    <TextView android:id="@+id/widget_main" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:text="7h 2m" android:textSize="14sp" android:textColor="#FFFFFF" android:textStyle="bold"
+        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1" />
+    <TextView android:id="@+id/widget_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="08:30" android:textSize="10sp" android:textColor="#B3FFFFFF" android:includeFontPadding="false" android:maxLines="1" />
+</LinearLayout>
