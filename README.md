@@ -6,11 +6,7 @@ no mental math at 2am.
 
 ## Honest disclosure: built with AI
 
-This project was built by **Liibaan** together with **Hana**, his AI
-assistant (Muse by Meta). Liibaan directed the work, chose the design,
-and tested every build on his own phones; Hana wrote the code with him,
-overnight, build by build, from his screenshots and diagnostic logs.
-That is stated plainly here and in the XDA post — no pretending otherwise.
+This project was built by me with AI. I directed and tested it on my own phones.
 
 ## Features
 
