@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'alarm-countdown-source-v339.zip'
+      - 'alarm-countdown-source-v340.zip'
 
 permissions:
   contents: write
@@ -15,19 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip source
-        if: hashFiles('alarm-countdown-source-v339.zip') != ''
+        if: hashFiles('alarm-countdown-source-v340.zip') != ''
         run: |
-          unzip -o alarm-countdown-source-v339.zip
+          unzip -o alarm-countdown-source-v340.zip
       - name: Commit source
-        if: hashFiles('alarm-countdown-source-v339.zip') != ''
+        if: hashFiles('alarm-countdown-source-v340.zip') != ''
         run: |
-          rm alarm-countdown-source-v339.zip
+          rm alarm-countdown-source-v340.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "Alarm Countdown v3.3.9 source"
+            git commit -m "Alarm Countdown v3.4.0 source"
             git push
           fi
