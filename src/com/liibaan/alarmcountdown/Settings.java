@@ -25,6 +25,7 @@ final class AlarmSettings {
     static final String K_HIDE_PIN = "alarmcountdown_hide_pin";
     static final String K_SHOW_TIME = "alarmcountdown_show_time";
     static final String K_ENABLED = "alarmcountdown_enabled"; // v2.5 master
+    static final String K_SUNRISE = "alarmcountdown_sunrise"; // v3.2 bedtime
     // v2.8 diagnostic state written by the SystemUI hook, read by the
     // app without logcat (Samsung logcat wrapper rejects -d syntax).
     static final String K_DIAG_STATE = "alarmcountdown_diag_state";
@@ -47,6 +48,7 @@ final class AlarmSettings {
     static final boolean DEF_HIDE_PIN = true;
     static final boolean DEF_SHOW_TIME = false;
     static final boolean DEF_ENABLED = true;
+    static final boolean DEF_SUNRISE = false;
 
     static final int MIN_POS = 300, MAX_POS = 850;   // 30.0% .. 85.0%
     static final int MIN_SIZE = 120, MAX_SIZE = 280; // 12.0sp .. 28.0sp
@@ -69,6 +71,7 @@ final class AlarmSettings {
     boolean hidePin = DEF_HIDE_PIN;
     boolean showTime = DEF_SHOW_TIME;
     boolean enabled = DEF_ENABLED;
+    boolean sunrise = DEF_SUNRISE;
 
     static int clamp(int v, int lo, int hi) {
         return v < lo ? lo : (v > hi ? hi : v);
@@ -84,7 +87,7 @@ final class AlarmSettings {
         return o != null && posTenths == o.posTenths
                 && sizeTenths == o.sizeTenths && style == o.style
                 && hidePin == o.hidePin && showTime == o.showTime
-                && enabled == o.enabled;
+                && enabled == o.enabled && sunrise == o.sunrise;
     }
 
     AlarmSettings copy() {
@@ -95,6 +98,7 @@ final class AlarmSettings {
         s.hidePin = hidePin;
         s.showTime = showTime;
         s.enabled = enabled;
+        s.sunrise = sunrise;
         return s;
     }
 
@@ -102,7 +106,7 @@ final class AlarmSettings {
         return "pos=" + (posTenths / 10.0) + "% size=" + (sizeTenths / 10.0)
                 + "sp style=" + STYLE_NAMES[clamp(style, 0, STYLE_NAMES.length - 1)]
                 + " hidePin=" + hidePin + " showTime=" + showTime
-                + " enabled=" + enabled;
+                + " enabled=" + enabled + " sunrise=" + sunrise;
     }
 
     /** Read from Settings.Global; any failure keeps current/defaults. */
@@ -120,6 +124,8 @@ final class AlarmSettings {
                     s.showTime ? 1 : 0) != 0;
             s.enabled = Settings.Global.getInt(cr, K_ENABLED,
                     s.enabled ? 1 : 0) != 0;
+            s.sunrise = Settings.Global.getInt(cr, K_SUNRISE,
+                    s.sunrise ? 1 : 0) != 0;
         } catch (Throwable t) {
             // Unreadable: keep base/defaults (v2.2 behavior).
         }
@@ -134,6 +140,7 @@ final class AlarmSettings {
                 + "; settings put global " + K_STYLE + " " + style
                 + "; settings put global " + K_HIDE_PIN + " " + (hidePin ? 1 : 0)
                 + "; settings put global " + K_SHOW_TIME + " " + (showTime ? 1 : 0)
-                + "; settings put global " + K_ENABLED + " " + (enabled ? 1 : 0);
+                + "; settings put global " + K_ENABLED + " " + (enabled ? 1 : 0)
+                + "; settings put global " + K_SUNRISE + " " + (sunrise ? 1 : 0);
     }
 }

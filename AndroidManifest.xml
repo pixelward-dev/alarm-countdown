@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.liibaan.alarmcountdown"
-    android:versionCode="22"
-    android:versionName="3.1">
+    android:versionCode="34"
+    android:versionName="3.3.9">
     <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v3.2.1: timer finish must fire after process death.
+         USE_EXACT_ALARM is auto-granted to alarm apps (no user
+         settings trip like SCHEDULE_EXACT_ALARM); sideloaded, so
+         no Play policy gate. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- v3.3 own alarms: boot reschedule + full-screen ringing -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -16,6 +28,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- v3.2.1 timer finish: exact alarm target. Not exported;
+             only our own PendingIntent can trigger it. -->
+        <receiver android:name=".TimerReceiver" android:exported="false" />
+        <!-- v3.3 own alarms -->
+        <receiver android:name=".AlarmReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <activity android:name=".RingingActivity" android:exported="false"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleTop" />
         <!-- v2.9 diag channel 2: hook in SystemUI broadcasts here.
              Exported: SystemUI is a different uid. -->
         <receiver android:name=".DiagReceiver" android:exported="true">

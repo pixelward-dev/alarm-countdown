@@ -8,9 +8,9 @@
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8dp" android:orientation="vertical">
         <TextView android:id="@+id/widget_main" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="7h 2m" android:textSize="18sp" android:textColor="#FFFFFF" android:textStyle="bold"
-            android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1" />
+            android:fontFamily="@font/nunito_rounded" android:includeFontPadding="false" android:maxLines="1" />
         <TextView android:id="@+id/widget_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="Alarm 08:30" android:textSize="11sp" android:textColor="#B3FFFFFF"
-            android:includeFontPadding="false" android:maxLines="1" />
+            android:includeFontPadding="false" android:fontFamily="@font/nunito_rounded" android:maxLines="1" />
     </LinearLayout>
 </LinearLayout>

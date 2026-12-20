@@ -430,6 +430,7 @@ public class Hook extends XposedModule {
             // values during PIN even if nothing ever changes.
             if (refreshSettings()) updateAll("settings");
             queryTick++;
+            if (timerActive && queryTick % 10 == 0) updateAll("timer");
             if (queryTick % 50 == 0) {
                 forceNextQueryLog = true;
                 queryBouncerState("loop#" + queryTick);
@@ -2430,9 +2431,34 @@ public class Hook extends XposedModule {
         }
     }
 
+    /** v3.3: running-timer second line, end time published by the
+     *  app in Settings.Global. Fail-silent: any error = no line. */
+    private static volatile boolean timerActive;
+    private static String timerLine() {
+        try {
+            long end = android.provider.Settings.Global.getLong(
+                    appContext.getContentResolver(),
+                    "alarmcountdown_timer_end", 0L);
+            long diff = end - System.currentTimeMillis();
+            timerActive = diff > 0;
+            if (!timerActive) return null;
+            long secs = (diff + 999L) / 1000L;
+            long h = secs / 3600, m = (secs % 3600) / 60, s = secs % 60;
+            return h > 0
+                    ? String.format(java.util.Locale.US,
+                            "Timer %d:%02d:%02d", h, m, s)
+                    : String.format(java.util.Locale.US,
+                            "Timer %02d:%02d", m, s);
+        } catch (Throwable t) {
+            timerActive = false;
+            return null;
+        }
+    }
+
     private static String countdownText() {
         try {
             if (appContext == null) return null;
+            String timer = timerLine();
             AlarmManager am = (AlarmManager) appContext.getSystemService(Context.ALARM_SERVICE);
             if (am == null) return null;
             AlarmManager.AlarmClockInfo info = am.getNextAlarmClock();
@@ -2441,26 +2467,30 @@ public class Hook extends XposedModule {
                     lastAlarmTriggerLogged = -1L;
                     xlog("AlarmCountdown getNextAlarmClock=null (no alarm-clock alarm)");
                 }
-                return null;
+                return timer;
             }
             long diff = info.getTriggerTime() - System.currentTimeMillis();
+            lastAlarmDiffMs = diff; // v3.2 sunrise
             if (info.getTriggerTime() != lastAlarmTriggerLogged) {
                 lastAlarmTriggerLogged = info.getTriggerTime();
                 xlog("AlarmCountdown getNextAlarmClock trigger="
                         + info.getTriggerTime() + " diffMs=" + diff);
             }
-            if (diff <= 0) return null;
+            if (diff <= 0) return timer;
             long mins = (diff + 59999L) / 60000L;
             long h = mins / 60, m = mins % 60;
             String dur = h >= 24 ? (h / 24) + "d " + (h % 24) + "h"
                     : h > 0 ? h + "h " + m + "m" : m + "m";
+            String alarm;
             if (settings.showTime) {
                 String when = new java.text.SimpleDateFormat("HH:mm",
                         java.util.Locale.getDefault())
                         .format(new java.util.Date(info.getTriggerTime()));
-                return "Alarm " + when + " \u00b7 in " + dur;
+                alarm = "Alarm " + when + " \u00b7 in " + dur;
+            } else {
+                alarm = "Alarm in " + dur;
             }
-            return "Alarm in " + dur;
+            return timer == null ? alarm : alarm + "\n" + timer;
         } catch (Throwable t) {
             xlog("AlarmCountdown countdownText failed", t);
             return null;
@@ -2475,18 +2505,54 @@ public class Hook extends XposedModule {
     private static CharSequence styledCountdown(String plain) {
         try {
             if (plain == null) return plain;
+            int nl = plain.indexOf('\n');
+            if (nl >= 0) {
+                // Alarm line styled as before, timer line smaller mint.
+                SpannableString both = new SpannableString(plain);
+                CharSequence head = styledCountdown(plain.substring(0, nl));
+                if (head instanceof Spanned) {
+                    Object[] spans = ((Spanned) head).getSpans(
+                            0, nl, Object.class);
+                    for (Object sp : spans) {
+                        both.setSpan(sp, ((Spanned) head).getSpanStart(sp),
+                                ((Spanned) head).getSpanEnd(sp),
+                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
+                }
+                both.setSpan(new ForegroundColorSpan(0xE69FD8B4),
+                        nl + 1, plain.length(),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                both.setSpan(new RelativeSizeSpan(0.85f),
+                        nl + 1, plain.length(),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                return both;
+            }
             int inIdx = plain.indexOf(" in ");
-            if (inIdx < 0) return plain;
+            if (inIdx < 0) {
+                // Timer-only line.
+                SpannableString ts = new SpannableString(plain);
+                ts.setSpan(new ForegroundColorSpan(0xE69FD8B4), 0,
+                        plain.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                return ts;
+            }
             int prefixLen = inIdx + 4; // "Alarm in " / "Alarm 08:30 \u00b7 in "
             if (plain.length() <= prefixLen) return plain;
             int style = AlarmSettings.clamp(settings.style, 0,
                     AlarmSettings.STYLE_NAMES.length - 1);
+            // v3.2 sunrise: warm glow in last 15 min before alarm.
+            boolean sunriseGlow = settings.sunrise
+                    && lastAlarmDiffMs > 0
+                    && lastAlarmDiffMs <= 15L * 60000L;
+            int prefixColor = sunriseGlow ? 0xE6FFC08A
+                    : AlarmSettings.STYLE_PREFIX[style];
+            int durationColor = sunriseGlow ? 0xFFFF9E45
+                    : AlarmSettings.STYLE_DURATION[style];
             SpannableString ss = new SpannableString(plain);
             ss.setSpan(new ForegroundColorSpan(
-                    AlarmSettings.STYLE_PREFIX[style]), 0, prefixLen,
+                    prefixColor), 0, prefixLen,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             ss.setSpan(new ForegroundColorSpan(
-                    AlarmSettings.STYLE_DURATION[style]), prefixLen,
+                    durationColor), prefixLen,
                     plain.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             ss.setSpan(new StyleSpan(Typeface.BOLD), prefixLen,
                     plain.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -2498,6 +2564,7 @@ public class Hook extends XposedModule {
         }
     }
 
+    private static volatile long lastAlarmDiffMs = -1L; // v3.2 sunrise
     private static boolean evaluatingBouncer;
     private static Boolean lastShowApplied;
     private static Boolean lastLoggedShow;
@@ -2521,7 +2588,7 @@ public class Hook extends XposedModule {
         final boolean interactive = isInteractive();
         final boolean keyguard = isKeyguardShowing();
         final boolean bouncer = bouncerShowing();
-        lastBaseShow = settings.enabled && text != null && interactive && keyguard && !unlocked; // v2.5 master toggle
+        lastBaseShow = (settings.enabled || timerActive) && text != null && interactive && keyguard && !unlocked; // v2.5 master toggle; v3.3 timer line independent
         // v2.1: query loop active only while interactive + locked
         // + not unlocked + screen on (base-show = would show ignoring
         // bouncer). Idempotent; logs transitions only.
@@ -2557,18 +2624,20 @@ public class Hook extends XposedModule {
                 // unlocked / text actually changes.
                 boolean showChanged = lastLoggedShow == null
                         || lastLoggedShow != show;
+                String logText = text == null ? null
+                        : text.replaceAll("Timer [0-9:]+", "Timer *");
                 boolean stateChanged = showChanged
                         || lastLoggedBouncer == null
                         || lastLoggedBouncer != bouncer
                         || lastLoggedUnlocked == null
                         || lastLoggedUnlocked != unlocked
-                        || (text == null ? lastLoggedText != null
-                                         : !text.equals(lastLoggedText));
+                        || (logText == null ? lastLoggedText != null
+                                         : !logText.equals(lastLoggedText));
                 if (stateChanged) {
                     lastLoggedShow = show;
                     lastLoggedBouncer = bouncer;
                     lastLoggedUnlocked = unlocked;
-                    lastLoggedText = text;
+                    lastLoggedText = logText;
                     xlog("AlarmCountdown " + (showChanged ? "SHOWCHANGE " : "")
                             + "updateAll why=" + why
                             + " text=" + text + " show=" + show
