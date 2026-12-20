@@ -15,8 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip source
+        if: hashFiles('alarm-countdown-source-v339.zip') != ''
         run: |
           unzip -o alarm-countdown-source-v339.zip
+      - name: Commit source
+        if: hashFiles('alarm-countdown-source-v339.zip') != ''
+        run: |
           rm alarm-countdown-source-v339.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
